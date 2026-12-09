@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE FORBIDDEN NUMBER — Interactive Manga</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #07080c;
+      --panel-bg: #10131c;
+      --ink-black: #050608;
+      --accent-gold: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-crimson: #ef4444;
+      --accent-violet: #a855f7;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(239, 68, 68, 0.08) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .font-manga {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.06em;
+    }
+
+    .font-tech {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .font-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Manga Halftone & Speedline Overlays */
+    .halftone {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.2px, transparent 1.2px);
+      background-size: 8px 8px;
+    }
+
+    .halftone-dark {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.35) 1.5px, transparent 1.5px);
+      background-size: 6px 6px;
+    }
+
+    .speedlines-radial {
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255, 255, 255, 0.12) 0deg 1.5deg,
+        transparent 1.5deg 7deg
+      );
+      mask-image: radial-gradient(circle, transparent 28%, black 75%);
+      -webkit-mask-image: radial-gradient(circle, transparent 28%, black 75%);
+    }
+
+    .speedlines-crimson {
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(239, 68, 68, 0.25) 0deg 2deg,
+        transparent 2deg 8deg
+      );
+      mask-image: radial-gradient(circle, transparent 22%, black 72%);
+      -webkit-mask-image: radial-gradient(circle, transparent 22%, black 72%);
+    }
+
+    .speedlines-violet {
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(168, 85, 247, 0.28) 0deg 2deg,
+        transparent 2deg 7deg
+      );
+      mask-image: radial-gradient(circle, transparent 20%, black 70%);
+      -webkit-mask-image: radial-gradient(circle, transparent 20%, black 70%);
+    }
+
+    /* Comic Panel Styling */
+    .comic-panel {
+      position: relative;
+      border: 3px solid #f8fafc;
+      box-shadow: 6px 6px 0px #000000, 0 0 25px rgba(0, 0, 0, 0.8);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .comic-panel.active-focus {
+      box-shadow: 8px 8px 0px #000000, 0 0 35px rgba(245, 158, 11, 0.35);
+      border-color: #fbbf24;
+    }
+
+    .comic-panel.crimson-border {
+      border-color: #ef4444;
+      box-shadow: 7px 7px 0px #450a0a, 0 0 30px rgba(239, 68, 68, 0.35);
+    }
+
+    .comic-panel.violet-border {
+      border-color: #c084fc;
+      box-shadow: 7px 7px 0px #2e1065, 0 0 35px rgba(168, 85, 247, 0.45);
+    }
+
+    /* Speech Bubbles & Narration Boxes */
+    .narration-box {
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+      color: #090d16;
+      border: 2.5px solid #090d16;
+      box-shadow: 4px 4px 0px #090d16;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+    }
+
+    .system-box {
+      background: rgba(127, 29, 29, 0.92);
+      color: #fecaca;
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: #090d16;
+      border: 2.5px solid #090d16;
+      border-radius: 1.1rem;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.85);
+    }
+
+    .speech-bubble.dark-bubble {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2.5px solid #ef4444;
+      box-shadow: 4px 4px 0px #ef4444;
+    }
+
+    .speech-bubble.cosmic-bubble {
+      background: #13091f;
+      color: #f3e8ff;
+      border: 2.5px solid #c084fc;
+      box-shadow: 4px 4px 0px #7e22ce;
+    }
+
+    .speech-bubble.shout-bubble {
+      border-radius: 0.45rem;
+      border-width: 3px;
+      transform: rotate(-0.6deg);
+    }
+
+    /* Interactive Equation Pill */
+    .math-chip {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .math-chip:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.15);
+    }
+
+    /* Animations */
+    @keyframes panelEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-panel-enter {
+      animation: panelEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 6px) rotate(-0.8deg); }
+      30% { transform: translate(8px, -5px) rotate(0.8deg); }
+      45% { transform: translate(-6px, -6px) rotate(-0.5deg); }
+      60% { transform: translate(6px, 5px) rotate(0.5deg); }
+      75% { transform: translate(-4px, 3px) rotate(-0.3deg); }
+    }
+
+    .animate-shake {
+      animation: screenShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px currentColor); }
+      50% { filter: drop-shadow(0 0 22px currentColor); }
+    }
+
+    .animate-symbol-glow {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07080c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
+
+  <!-- TOP MANGA READER HUD -->
+  <header class="sticky top-0 z-40 bg-[#090b12]/95 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 via-red-500 to-purple-600 p-0.5 shadow-lg shadow-amber-500/20 flex-shrink-0">
+          <div class="w-full h-full bg-slate-950 rounded-[6px] flex items-center justify-center font-math font-extrabold text-amber-400 text-lg">
+            0÷∞
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-manga text-xl sm:text-2xl tracking-wider text-white leading-none">
+              THE FORBIDDEN NUMBER
+            </h1>
+            <span class="hidden md:inline-block text-[10px] font-tech font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              CH. 01 • INTERACTIVE EDITION
+            </span>
+          </div>
+          <p id="header-scene-subtitle" class="text-xs font-tech text-slate-400 truncate max-w-[230px] sm:max-w-md">
+            PROLOGUE — THE FIRST VALUE
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- View Mode Toggle -->
+        <div class="bg-slate-900 p-1 rounded-lg border border-slate-700 flex items-center text-xs font-tech font-bold">
+          <button id="btn-mode-panel" onclick="setViewMode('panel')"
+            class="px-2.5 py-1.5 rounded-md transition-all bg-amber-400 text-slate-950 shadow">
+            PANEL FOCUS
+          </button>
+          <button id="btn-mode-page" onclick="setViewMode('page')"
+            class="px-2.5 py-1.5 rounded-md transition-all text-slate-300 hover:text-white">
+            FULL SCENE
+          </button>
+        </div>
+
+        <!-- Codex / Math Grimoire Button -->
+        <button onclick="openCodexModal('overview')"
+          class="px-3 py-2 rounded-lg bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/50 text-xs font-tech font-bold flex items-center gap-1.5 transition-all shadow-sm"
+          title="Open Mathematical Grimoire & Character Profiles">
+          <span class="font-math text-sm text-cyan-300">∑</span>
+          <span class="hidden sm:inline">GRIMOIRE</span>
+        </button>
+
+        <!-- Web Audio SFX Toggle -->
+        <button id="btn-audio" onclick="toggleAudio()"
+          class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-tech font-bold flex items-center gap-1.5 transition-all"
+          title="Toggle Synthesized Anime Sound Effects">
+          <span id="audio-icon">🔇</span>
+          <span id="audio-label" class="hidden sm:inline">SFX OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scene Quick-Jump Bar -->
+    <div class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="scene-tabs">
+      <!-- Populated via JS -->
+    </div>
+  </header>
+
+  <!-- MAIN COMIC VIEWPORT -->
+  <main id="comic-stage" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col justify-between">
+    <!-- Dynamic Comic Panels Container -->
+    <div id="panels-container" class="w-full space-y-6">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <!-- Bottom Reader Navigation Bar -->
+    <div id="reader-controls" class="mt-8 pt-4 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="btn-prev" onclick="prevStep()"
+          class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none border-2 border-slate-700 font-tech font-bold text-sm text-white flex items-center gap-2 transition-all active:scale-95">
+          <span>◀</span> PREV
+        </button>
+
+        <div class="px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center min-w-[130px]">
+          <div id="progress-label" class="font-math text-xs font-bold text-amber-400">PANEL 1 / 28</div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-red-500 to-purple-500 transition-all duration-300" style="width: 4%"></div>
+          </div>
+        </div>
+
+        <button id="btn-next" onclick="nextStep()"
+          class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-35 disabled:pointer-events-none border-2 border-amber-200 font-tech font-extrabold text-sm text-slate-950 flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all active:scale-95">
+          NEXT <span>▶</span>
+        </button>
+      </div>
+
+      <div class="text-xs font-tech text-slate-400 flex items-center gap-3">
+        <span>💡 Tip: Click any <span class="text-cyan-300 font-math font-bold underline decoration-dotted">Equation</span> or <span class="text-amber-300 font-bold">Character Badge</span> to inspect lore.</span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:inline">Use <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">→</kbd> keys</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- MATHEMATICAL GRIMOIRE / CHARACTER LORE MODAL -->
+  <div id="codex-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+    <div class="bg-[#0d111a] border-2 border-amber-400 rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-hidden shadow-2xl flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-math font-extrabold text-xs">NUMERIA ARCHIVE</span>
+          <h3 id="codex-title" class="font-tech font-bold text-lg text-white">MATHEMATICAL GRIMOIRE</h3>
+        </div>
+        <button onclick="closeCodexModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 font-bold flex items-center justify-center transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="codex-body" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-200">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL ASSETS)
+    // =========================================================================
+    let audioEnabled = false;
+    let audioCtx = null;
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audio-icon');
+      const label = document.getElementById('audio-label');
+      const btn = document.getElementById('btn-audio');
+
+      if (audioEnabled) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        icon.textContent = '🔊';
+        label.textContent = 'SFX ON';
+        btn.classList.add('border-amber-400', 'text-amber-300');
+        playSFX('chime');
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'SFX OFF';
+        btn.classList.remove('border-amber-400', 'text-amber-300');
+      }
+    }
+
+    function playSFX(type) {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'page') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'chime') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'alarm') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.linearRampToValueAtTime(880, now + 0.18);
+          osc.frequency.linearRampToValueAtTime(620, now + 0.36);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        } else if (type === 'boom') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        } else if (type === 'domain') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(95, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.7);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        }
+      } catch (e) {
+        // Ignore audio context restrictions if blocked
+      }
+    }
+
+    // =========================================================================
+    // 2. CHARACTER REGISTRY & MATHEMATICAL GRIMOIRE DATA
+    // =========================================================================
+    const CHARACTERS = {
+      ONE: {
+        id: 'ONE',
+        name: 'ONE',
+        symbol: '1',
+        title: 'The Origin & Multiplicative Identity',
+        rank: 'Grandmaster of Numeria Academy',
+        color: '#f59e0b',
+        bgGradient: 'from-amber-500/25 via-yellow-600/10 to-slate-950',
+        border: 'border-amber-400',
+        badgeBg: 'bg-amber-400 text-slate-950',
+        desc: 'The very first value to emerge from the void. Calm, authoritative, and absolute. Every integer is constructed through One’s foundational existence.',
+        ability: 'Axiom of Unity: Establishes order and baseline unit value across the Mathematical Kingdoms.'
+      },
+      PLUS: {
+        id: 'PLUS',
+        name: 'PLUS',
+        symbol: '+',
+        title: 'Wielder of Combination',
+        rank: 'Fundamental Operator',
+        color: '#10b981',
+        bgGradient: 'from-emerald-500/25 via-teal-600/10 to-slate-950',
+        border: 'border-emerald-400',
+        badgeBg: 'bg-emerald-400 text-slate-950',
+        desc: 'Energetic and proud of his constructive power. He fuses separate quantities into greater unified sums.',
+        ability: 'Summation Synthesis: Combines two or more magnitudes into a single total.'
+      },
+      MINUS: {
+        id: 'MINUS',
+        name: 'MINUS',
+        symbol: '−',
+        title: 'Blade of Reduction',
+        rank: 'Fundamental Operator',
+        color: '#38bdf8',
+        bgGradient: 'from-sky-500/25 via-blue-600/10 to-slate-950',
+        border: 'border-sky-400',
+        badgeBg: 'bg-sky-400 text-slate-950',
+        desc: 'Sharp-tongued and combative. Minus measures the exact chasm between values and carves away excess.',
+        ability: 'Cursed Technique — Value Reduction & Difference of Values: Severs quantities and projects directional subtraction waves.'
+      },
+      MULTIPLICATION: {
+        id: 'MULTIPLICATION',
+        name: 'MULTIPLICATION',
+        symbol: '×',
+        title: 'Lord of Exponential Scaling',
+        rank: 'Fundamental Operator',
+        color: '#f97316',
+        bgGradient: 'from-orange-500/25 via-amber-600/10 to-slate-950',
+        border: 'border-orange-400',
+        badgeBg: 'bg-orange-400 text-slate-950',
+        desc: 'Impatient with basic drills, Multiplication amplifies values through repeated addition at blinding speed.',
+        ability: 'Iterative Amplification: Scales a base value across multiple iterations simultaneously.'
+      },
+      DIVISION: {
+        id: 'DIVISION',
+        name: 'DIVISION',
+        symbol: '÷',
+        title: 'Arbiter of Inverse & Boundaries',
+        rank: 'Fundamental Operator',
+        color: '#22d3ee',
+        bgGradient: 'from-cyan-500/25 via-indigo-600/10 to-slate-950',
+        border: 'border-cyan-400',
+        badgeBg: 'bg-cyan-400 text-slate-950',
+        desc: 'Analytical and strict guardian of mathematical law. Division enforces the inviolable prohibition against dividing by Zero.',
+        ability: 'Undefined Singularity (1/0): Weaponizes mathematical impossibility to halt illegal operations.'
+      },
+      ZERO: {
+        id: 'ZERO',
+        name: 'ZERO',
+        symbol: '0',
+        title: 'The Quiet Annihilator',
+        rank: 'Special-Grade Entity',
+        color: '#e2e8f0',
+        bgGradient: 'from-slate-300/20 via-slate-700/20 to-black',
+        border: 'border-slate-200',
+        badgeBg: 'bg-white text-slate-950',
+        desc: 'Aloof and underestimated, sitting at the back of the class. Zero represents nothingness—yet anything finite multiplied by him vanishes instantly.',
+        ability: 'Domain Expansion — Absolute Null: Eliminates endpoints and collapses finite magnitudes into nothing.'
+      },
+      NEG_ONE: {
+        id: 'NEG_ONE',
+        name: 'NEGATIVE ONE',
+        symbol: '-1',
+        title: 'Exile Beyond the Boundary',
+        rank: 'Rogue Anomaly',
+        color: '#ef4444',
+        bgGradient: 'from-red-600/30 via-rose-900/20 to-black',
+        border: 'border-red-500',
+        badgeBg: 'bg-red-500 text-white',
+        desc: 'Banished beyond the Numerical Boundary, Negative One breaches Numeria Academy to expose the truth Zero has been hiding.',
+        ability: 'Sign Inversion: Multiplying negative by negative flips polarity into an explosive positive surge.'
+      },
+      INFINITY: {
+        id: 'INFINITY',
+        name: 'INFINITY',
+        symbol: '∞',
+        title: 'The Endless Watcher',
+        rank: 'Special-Grade Transcendent Entity',
+        color: '#c084fc',
+        bgGradient: 'from-purple-600/35 via-fuchsia-900/25 to-black',
+        border: 'border-purple-400',
+        badgeBg: 'bg-purple-500 text-white',
+        desc: 'Shattering the Infinity Seal from the sky above, Infinity embodies boundlessness without a final endpoint.',
+        ability: 'Domain Expansion — Endless Horizon: Traps targets in an unbounded continuum where 0 × ∞ becomes indeterminate.'
+      },
+      SYSTEM: {
+        id: 'SYSTEM',
+        name: 'ACADEMY SYSTEM',
+        symbol: '⚠',
+        title: 'Numeria Defense Grid',
+        rank: 'Automated Protocol',
+        color: '#f87171',
+        bgGradient: 'from-red-950/60 to-black',
+        border: 'border-red-500',
+        badgeBg: 'bg-red-600 text-white',
+        desc: 'The perimeter monitoring network protecting Numeria Academy and tracking Special-Grade anomalies.',
+        ability: 'Boundary Breach & Domain Collision Alert.'
+      }
+    };
+
+    const EQUATIONS = {
+      '8+4=12': {
+        formula: '8 + 4 = 12',
+        title: 'Addition — Combination of Quantities',
+        tag: 'FUNDAMENTAL OPERATION I',
+        explanation: 'Addition combines two or more distinct quantities (addends) into a single unified sum. It is associative and commutative, forming the constructive foundation of arithmetic.'
+      },
+      '8-4=4': {
+        formula: '8 − 4 = 4',
+        title: 'Subtraction — Difference of Values',
+        tag: 'FUNDAMENTAL OPERATION II',
+        explanation: 'Subtraction measures the directed distance or difference between two values. Unlike addition, order matters: reducing 8 by 4 yields 4, whereas 4 − 8 crosses into negative territory.'
+      },
+      '8x4=32': {
+        formula: '8 × 4 = 32',
+        title: 'Multiplication — Repeated Addition',
+        tag: 'FUNDAMENTAL OPERATION III',
+        explanation: 'Multiplication scales a quantity iteratively. Adding 8 four times (8 + 8 + 8 + 8) compresses into 8 × 4 = 32.'
+      },
+      '32/4=8': {
+        formula: '32 ÷ 4 = 8',
+        title: 'Division — Inverse of Multiplication',
+        tag: 'FUNDAMENTAL OPERATION IV',
+        explanation: 'Division partitions a total into equal parts, reversing multiplication. Asking "what is 32 ÷ 4?" is equivalent to solving 4 × ? = 32.'
+      },
+      'x+0=x': {
+        formula: 'x + 0 = x',
+        title: 'The Additive Identity',
+        tag: 'ZERO PROPERTY I',
+        explanation: 'Zero is the unique additive identity in mathematics: adding 0 to any number leaves its value completely unchanged.'
+      },
+      'xx0=0': {
+        formula: 'x × 0 = 0',
+        title: 'The Multiplicative Annihilator',
+        tag: 'ZERO PROPERTY II',
+        explanation: 'For every finite number x, multiplying by Zero annihilates the magnitude completely, collapsing any finite value down to 0.'
+      },
+      'neg1xneg1': {
+        formula: '(−1) × (−1) = +1',
+        title: 'Product of Two Negative Numbers',
+        tag: 'SIGN INVERSION LAW',
+        explanation: 'Multiplying by −1 reverses direction on the number line (a 180° rotation). Reversing direction twice returns you to the positive direction: (−1) × (−1) = 1.'
+      },
+      '1/0': {
+        formula: '1 ÷ 0 = UNDEFINED',
+        title: 'The Forbidden Division',
+        tag: 'MATHEMATICAL SINGULARITY',
+        explanation: 'If 1 ÷ 0 = k, then 0 × k would have to equal 1. Because 0 multiplied by any finite number is always 0, no such number k exists—making division by zero strictly undefined.'
+      },
+      '0xinf': {
+        formula: '0 × ∞ = INDETERMINATE FORM',
+        title: 'Zero Times Infinity (Extended Reals & Limits)',
+        tag: 'SPECIAL-GRADE ANOMALY',
+        explanation: 'In calculus limits, when one factor approaches 0 while another approaches ∞, their tug-of-war has no single universal answer! Depending on how fast each approaches its limit, 0 × ∞ can evaluate to 0, ∞, or any finite number in between.'
+      }
+    };
+
+    // =========================================================================
+    // 3. COMPLETE COMIC SCRIPT & PANEL ARCHITECTURE
+    // =========================================================================
+    const SCENES = [
+      { id: 'prologue', short: 'PROLOGUE', title: 'PROLOGUE — THE FIRST VALUE' },
+      { id: 'scene1', short: 'SCENE 1', title: 'SCENE 1 — THE MATHEMATICAL KINGDOM' },
+      { id: 'scene2', short: 'SCENE 2', title: 'SCENE 2 — THE BREACH' },
+      { id: 'scene3', short: 'SCENE 3', title: 'SCENE 3 — THE FIRST FIGHT' },
+      { id: 'scene4', short: 'SCENE 4', title: 'SCENE 4 — DIVISION’S WARNING' },
+      { id: 'scene5', short: 'SCENE 5', title: 'SCENE 5 — THE WATCHER & DOMAIN COLLISION' }
+    ];
+
+    const PANELS = [
+      // ---------------- PROLOGUE ----------------
+      {
+        id: 1,
+        sceneId: 'prologue',
+        layout: 'full',
+        theme: 'void-genesis',
+        sfx: '✦ GENESIS ✦',
+        visualType: 'genesis-one',
+        narrations: [
+          'In the beginning, there was nothing.',
+          'No numbers. No equations. No dimensions.',
+          'Until the first value appeared.'
+        ],
+        centerSymbol: '1',
+        dialogues: [
+          { char: 'ONE', text: 'ONE (1).', style: 'shout' }
+        ],
+        bottomNarrations: [
+          'And with One came the possibility of everything else.'
+        ]
+      },
+      {
+        id: 2,
+        sceneId: 'prologue',
+        layout: 'full',
+        theme: 'balance-shatter',
+        sfx: 'CRACK!!',
+        shake: true,
+        visualType: 'sequence-fracture',
+        narrations: [
+          'But where there is One, there can be Two. Where there is Two, there can be Three.',
+          'And where there are numbers, there are operations.',
+          'For thousands of years, the Mathematical Kingdoms maintained a fragile balance.',
+          'Until one symbol broke the fundamental law. The law of division.'
+        ],
+        equationId: '1/0'
+      },
+
+      // ---------------- SCENE 1 ----------------
+      {
+        id: 3,
+        sceneId: 'scene1',
+        layout: 'full',
+        theme: 'academy',
+        locationTag: 'LOCATION: NUMERIA ACADEMY • 08:00',
+        narrations: [
+          'A massive auditorium. Hundreds of numerical entities sit in rows.'
+        ],
+        visualType: 'auditorium',
+        dialogues: [
+          { char: 'ONE', text: 'Silence.', style: 'shout' },
+          { char: 'ONE', text: "Today's lesson concerns the four fundamental operations." }
+        ],
+        stageNote: 'The auditorium immediately quietens.'
+      },
+      {
+        id: 4,
+        sceneId: 'scene1',
+        layout: 'split',
+        theme: 'operators-banter',
+        visualType: 'four-operators',
+        dialogues: [
+          { char: 'PLUS', text: 'Finally. Something I can teach.' },
+          { char: 'MINUS', text: 'You can barely add without making a mess.' },
+          { char: 'PLUS', text: "At least I don't spend my entire existence taking things away." },
+          { char: 'MULTIPLICATION', text: 'Both of you are irritating.' },
+          { char: 'DIVISION', text: 'Agreed.' },
+          { char: 'ONE', text: 'Enough.', style: 'shout' }
+        ]
+      },
+      {
+        id: 5,
+        sceneId: 'scene1',
+        layout: 'split',
+        theme: 'blackboard',
+        visualType: 'blackboard-add-sub',
+        stageNote: 'One writes on the blackboard.',
+        equations: ['8+4=12', '8-4=4'],
+        dialogues: [
+          { char: 'ONE', text: 'Plus. Explain.' },
+          { char: 'PLUS', text: 'Addition combines two or more quantities into a single total. Eight objects combined with four objects produce twelve objects.' },
+          { char: 'ONE', text: 'Correct.' },
+          { char: 'ONE', text: 'Minus?' },
+          { char: 'MINUS', text: 'Subtraction determines the difference between quantities. If eight is reduced by four, four remains.' },
+          { char: 'ONE', text: 'Correct.' }
+        ]
+      },
+      {
+        id: 6,
+        sceneId: 'scene1',
+        layout: 'split',
+        theme: 'blackboard',
+        visualType: 'blackboard-mul-div',
+        equations: ['8x4=32', '32/4=8'],
+        dialogues: [
+          { char: 'MULTIPLICATION', text: 'Can we skip the basics?' },
+          { char: 'ONE', text: 'Certainly. Explain your operation.' },
+          { char: 'MULTIPLICATION', text: 'Multiplication is repeated addition. Eight multiplied by four is equivalent to adding eight four times.' },
+          { char: 'ONE', text: 'And division?' },
+          { char: 'DIVISION', text: 'The inverse operation of multiplication. Thirty-two divided by four gives eight.' },
+          { char: 'ONE', text: 'Excellent.' }
+        ]
+      },
+      {
+        id: 7,
+        sceneId: 'scene1',
+        layout: 'full',
+        theme: 'zero-intro',
+        visualType: 'zero-window',
+        stageNote: 'One turns towards the final row. Zero is sitting alone, staring out the window.',
+        dialogues: [
+          { char: 'ONE', text: 'Zero. Your turn.' },
+          { char: 'ZERO', text: 'Hm?' },
+          { char: 'ONE', text: 'Explain your mathematical significance.' },
+          { char: 'ZERO', text: 'I represent nothing.' },
+          { char: 'ONE', text: 'Is that all?' },
+          { char: 'ZERO', text: 'No.' }
+        ]
+      },
+      {
+        id: 8,
+        sceneId: 'scene1',
+        layout: 'full',
+        theme: 'zero-aura',
+        sfx: 'OMINOUS HUM...',
+        visualType: 'zero-annihilator',
+        stageNote: 'Zero stands. The room becomes quiet.',
+        equations: ['x+0=x', 'xx0=0'],
+        dialogues: [
+          { char: 'ZERO', text: 'I am the additive identity. Add me to any number, and that number remains unchanged.' },
+          { char: 'ZERO', text: 'I am also the multiplicative annihilator.' },
+          { char: 'ZERO', text: 'Multiply anything finite by me... And it becomes nothing.' },
+          { char: 'MULTIPLICATION', text: "Don't get cocky." },
+          { char: 'ZERO', text: "I haven't even started." }
+        ]
+      },
+
+      // ---------------- SCENE 2 ----------------
+      {
+        id: 9,
+        sceneId: 'scene2',
+        layout: 'full',
+        theme: 'alarm-breach',
+        locationTag: '08:17 • EMERGENCY ALERT',
+        sfx: 'WEE-OOO! WEE-OOO!',
+        sfxType: 'alarm',
+        shake: true,
+        visualType: 'sky-crack',
+        stageNote: 'A deafening alarm echoes through the academy. A giant crack appears across the sky.',
+        dialogues: [
+          { char: 'SYSTEM', text: 'WARNING. WARNING. MATHEMATICAL BOUNDARY BREACH DETECTED.', style: 'system' },
+          { char: 'PLUS', text: 'What?!', style: 'shout' },
+          { char: 'DIVISION', text: "That's impossible. The boundary is protected by the Fundamental Constants." },
+          { char: 'ONE', text: 'Everyone remain inside.' }
+        ]
+      },
+      {
+        id: 10,
+        sceneId: 'scene2',
+        layout: 'full',
+        theme: 'neg-one-arrival',
+        sfx: 'THOOM!!',
+        sfxType: 'boom',
+        shake: true,
+        visualType: 'neg-one-landing',
+        stageNote: 'Something falls through the crack. A black figure lands in the courtyard.',
+        dialogues: [
+          { char: 'NEG_ONE', text: '...' },
+          { char: 'MINUS', text: 'Identify yourself.' },
+          { char: 'NEG_ONE', text: 'I am Negative One. (−1)', style: 'dark' },
+          { char: 'PLUS', text: 'A negative number?!', style: 'shout' },
+          { char: 'ONE', text: "That's impossible. Negative numbers were banished beyond the Numerical Boundary." }
+        ]
+      },
+      {
+        id: 11,
+        sceneId: 'scene2',
+        layout: 'full',
+        theme: 'neg-one-standoff',
+        visualType: 'neg-one-glare',
+        stageNote: 'He slowly stands.',
+        dialogues: [
+          { char: 'NEG_ONE', text: 'Banished? You mean abandoned.', style: 'dark' },
+          { char: 'MINUS', text: 'What do you want?' },
+          { char: 'NEG_ONE', text: "To remind this kingdom that positive numbers aren't the only values that exist.", style: 'dark' },
+          { char: 'ONE', text: "You're trespassing." },
+          { char: 'NEG_ONE', text: 'Then stop me.', style: 'dark' }
+        ]
+      },
+
+      // ---------------- SCENE 3 ----------------
+      {
+        id: 12,
+        sceneId: 'scene3',
+        layout: 'full',
+        theme: 'battle-minus',
+        sfx: 'SLASH!!',
+        visualType: 'minus-slash',
+        stageNote: 'One steps forward. Minus approaches Negative One and swings his arm.',
+        dialogues: [
+          { char: 'ONE', text: 'Minus. Handle this.' },
+          { char: 'MINUS', text: 'Gladly.' },
+          { char: 'MINUS', text: 'You should understand something. I am subtraction itself. I determine the difference between values.' },
+          { char: 'NEG_ONE', text: 'And?', style: 'dark' },
+          { char: 'MINUS', text: 'You are a negative value. I can reduce you further.' },
+          { char: 'NEG_ONE', text: 'Try.', style: 'dark' },
+          { char: 'MINUS', text: 'CURSED TECHNIQUE: VALUE REDUCTION!', style: 'shout' }
+        ]
+      },
+      {
+        id: 13,
+        sceneId: 'scene3',
+        layout: 'full',
+        theme: 'sign-inversion',
+        sfx: 'KRAK-BOOOOM!!',
+        sfxType: 'boom',
+        shake: true,
+        visualType: 'neg-one-counter',
+        equations: ['neg1xneg1'],
+        stageNote: 'A mathematical slash cuts through the air. Negative One dodges and raises his hand. His energy reverses direction—an enormous blast launches Minus backwards!',
+        dialogues: [
+          { char: 'NEG_ONE', text: 'Too slow. You think being negative means being weak?', style: 'dark' },
+          { char: 'MINUS', text: 'Obviously not.' },
+          { char: 'NEG_ONE', text: 'Then calculate this: (−1) × (−1) = ? Two negative signs... PRODUCE A POSITIVE RESULT!', style: 'dark' },
+          { char: 'MINUS', text: 'GHHH!', style: 'shout' },
+          { char: 'PLUS', text: 'HE JUST USED THE PRODUCT OF TWO NEGATIVE NUMBERS!', style: 'shout' },
+          { char: 'NEG_ONE', text: 'Exactly. A negative multiplied by a negative produces a positive.', style: 'dark' }
+        ]
+      },
+      {
+        id: 14,
+        sceneId: 'scene3',
+        layout: 'full',
+        theme: 'clash-boom',
+        sfx: 'BOOOOOOM!!',
+        sfxType: 'boom',
+        shake: true,
+        visualType: 'energy-collision',
+        stageNote: 'Minus rises, visibly damaged, and clenches his fist. Two enormous numerical energy waves collide.',
+        dialogues: [
+          { char: 'MINUS', text: "That's not possible..." },
+          { char: 'NEG_ONE', text: "It's mathematics. You should know better.", style: 'dark' },
+          { char: 'MINUS', text: "Don't lecture me about mathematics. CURSED TECHNIQUE: DIFFERENCE OF VALUES!", style: 'shout' }
+        ]
+      },
+
+      // ---------------- SCENE 4 ----------------
+      {
+        id: 15,
+        sceneId: 'scene4',
+        layout: 'full',
+        theme: 'division-step',
+        visualType: 'division-singularity',
+        equations: ['1/0'],
+        stageNote: 'The smoke clears. Division approaches Negative One and raises two fingers.',
+        dialogues: [
+          { char: 'DIVISION', text: "You've made one mistake." },
+          { char: 'NEG_ONE', text: 'Have I?', style: 'dark' },
+          { char: 'DIVISION', text: 'You assume every operation can be used against you.' },
+          { char: 'NEG_ONE', text: 'And?', style: 'dark' },
+          { char: 'DIVISION', text: 'Not every operation has a valid result. For instance... What is one divided by zero?' },
+          { char: 'NEG_ONE', text: 'Undefined.', style: 'dark' },
+          { char: 'DIVISION', text: 'Correct. So there are boundaries even mathematical operations cannot cross.' }
+        ]
+      },
+      {
+        id: 16,
+        sceneId: 'scene4',
+        layout: 'full',
+        theme: 'zero-target',
+        sfx: 'ALARM CUTS OUT—',
+        sfxType: 'alarm',
+        visualType: 'zero-and-infinity-call',
+        equations: ['0xinf'],
+        stageNote: "Division's energy begins gathering: 'DOMAIN EXPANSION—' Suddenly, Negative One smiles and looks towards Zero.",
+        dialogues: [
+          { char: 'NEG_ONE', text: "You're forgetting something. I wasn't here to fight you. I came for him.", style: 'dark' },
+          { char: 'ONE', text: 'Why Zero?' },
+          { char: 'NEG_ONE', text: "Because there's something he doesn't know. Zero... Do you know what happens when you meet Infinity? You don't get a simple answer.", style: 'dark' },
+          { char: 'ZERO', text: '...' },
+          { char: 'SYSTEM', text: 'UNKNOWN ENTITY DETECTED. CLASSIFICATION: INFINITY.', style: 'system' }
+        ]
+      },
+
+      // ---------------- SCENE 5 ----------------
+      {
+        id: 17,
+        sceneId: 'scene5',
+        layout: 'full',
+        theme: 'infinity-seal-break',
+        sfx: 'SHATTER!!',
+        sfxType: 'domain',
+        shake: true,
+        visualType: 'infinity-sky',
+        stageNote: 'The crack in the sky expands. A gigantic infinity symbol appears. Zero steps into the courtyard.',
+        dialogues: [
+          { char: 'ONE', text: 'No...' },
+          { char: 'PLUS', text: "That's impossible." },
+          { char: 'MULTIPLICATION', text: 'The Infinity Seal...' },
+          { char: 'DIVISION', text: 'It was supposed to be unbreakable.' },
+          { char: 'ZERO', text: 'Everyone, get back.' },
+          { char: 'ONE', text: 'Zero, what are you doing?' },
+          { char: 'ZERO', text: 'Something I should have done a long time ago.' }
+        ]
+      },
+      {
+        id: 18,
+        sceneId: 'scene5',
+        layout: 'full',
+        theme: 'infinity-confrontation',
+        visualType: 'zero-vs-infinity',
+        stageNote: 'The voice echoes through every building.',
+        dialogues: [
+          { char: 'INFINITY', text: 'So... The little number finally decides to stand up.', style: 'cosmic' },
+          { char: 'ZERO', text: "You shouldn't be here." },
+          { char: 'INFINITY', text: "And you shouldn't exist.", style: 'cosmic' },
+          { char: 'ZERO', text: 'Interesting.' },
+          { char: 'INFINITY', text: 'You represent nothing. I represent something without end.', style: 'cosmic' },
+          { char: 'ZERO', text: "You're confusing size with power." },
+          { char: 'INFINITY', text: 'Am I?', style: 'cosmic' }
+        ]
+      },
+      {
+        id: 19,
+        sceneId: 'scene5',
+        layout: 'full',
+        theme: 'indeterminate-reveal',
+        sfx: 'SKY TURNS BLACK',
+        sfxType: 'domain',
+        visualType: 'indeterminate-form',
+        equations: ['0xinf'],
+        stageNote: 'Zero raises his hand. Infinity laughs as the sky turns pitch black.',
+        dialogues: [
+          { char: 'ZERO', text: 'Tell me, Infinity. What is any finite number multiplied by me?' },
+          { char: 'INFINITY', text: 'Zero.', style: 'cosmic' },
+          { char: 'ZERO', text: "Correct. Then let's see how much of your arrogance survives." },
+          { char: 'INFINITY', text: 'You still don’t understand. The expression zero multiplied by infinity is not automatically zero in the extended-real setting. In limits, it is an indeterminate form.', style: 'cosmic' },
+          { char: 'ZERO', text: '...' },
+          { char: 'INFINITY', text: 'Your greatest strength has no guaranteed answer here.', style: 'cosmic' }
+        ]
+      },
+      {
+        id: 20,
+        sceneId: 'scene5',
+        layout: 'full',
+        theme: 'endless-horizon',
+        sfx: 'DOMAIN EXPANSION!!',
+        sfxType: 'domain',
+        shake: true,
+        visualType: 'domain-endless-horizon',
+        stageNote: 'Infinity extends one hand. The entire academy disappears into an infinite landscape. Every direction leads to another direction. Every point contains an endless sequence of points.',
+        dialogues: [
+          { char: 'INFINITY', text: 'And now... DOMAIN EXPANSION: ENDLESS HORIZON.', style: 'cosmic' },
+          { char: 'PLUS', text: 'WHAT IS THIS PLACE?!', style: 'shout' },
+          { char: 'INFINITY', text: 'A space without an endpoint.', style: 'cosmic' },
+          { char: 'DIVISION', text: "This isn't a normal Domain!" },
+          { char: 'INFINITY', text: 'Welcome to my world.', style: 'cosmic' }
+        ]
+      },
+      {
+        id: 21,
+        sceneId: 'scene5',
+        layout: 'full',
+        theme: 'domain-collision-climax',
+        sfx: 'DOMAIN COLLISION!!',
+        sfxType: 'domain',
+        isClimax: true,
+        visualType: 'domain-clash-interactive',
+        stageNote: 'Zero looks up at the endless sky, closes his eyes, and opens them as black energy gathers around him. The ground begins cracking.',
+        dialogues: [
+          { char: 'ZERO', text: "So that's how it is... You're not infinite because you have the biggest value. You're infinite because you have no final endpoint." },
+          { char: 'INFINITY', text: 'Correct.', style: 'cosmic' },
+          { char: 'ZERO', text: "Then I'll do something different. I won't try to reach your end. I'll make sure you never get there." },
+          { char: 'INFINITY', text: 'What?!', style: 'cosmic' },
+          { char: 'ZERO', text: 'DOMAIN EXPANSION — ABSOLUTE NULL.', style: 'shout' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT
+    // =========================================================================
+    let currentViewMode = 'panel'; // 'panel' | 'page'
+    let currentPanelIndex = 0;
+    let clashCharge = 0; // 0 to 100 for interactive Domain Collision climax
+    let clashTriggered = false;
+
+    // =========================================================================
+    // 5. SVG MANGA ARTWORK & VISUAL SCENE GENERATORS
+    // =========================================================================
+    function renderPanelArtwork(panel) {
+      switch (panel.visualType) {
+        case 'genesis-one':
+          return `
+            <div class="relative w-full h-56 sm:h-64 bg-black flex items-center justify-center overflow-hidden rounded-lg border border-amber-500/30">
+              <div class="absolute inset-0 speedlines-radial opacity-75"></div>
+              <div class="w-40 h-40 rounded-full bg-amber-500/20 blur-2xl absolute"></div>
+              <svg viewBox="0 0 240 240" class="w-44 h-44 relative z-10 animate-float">
+                <circle cx="120" cy="120" r="92" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.6"/>
+                <circle cx="120" cy="120" r="70" fill="none" stroke="#fde047" stroke-width="2" opacity="0.85"/>
+                <polygon points="120,24 204,168 36,168" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity="0.45"/>
+                <text x="120" y="152" text-anchor="middle" fill="#fef08a" font-family="JetBrains Mono, monospace" font-weight="800" font-size="96" style="filter: drop-shadow(0 0 18px #f59e0b);">1</text>
+              </svg>
+            </div>
+          `;
+
+        case 'sequence-fracture':
+          return `
+            <div class="relative w-full h-52 sm:h-60 bg-gradient-to-br from-slate-950 via-red-950/40 to-black flex flex-col items-center justify-center overflow-hidden rounded-lg border border-red-500/40 p-4">
+              <div class="absolute inset-0 speedlines-crimson"></div>
+              <div class="relative z-10 flex items-center gap-3 sm:gap-5 font-math font-extrabold text-2xl sm:text-4xl text-slate-200 mb-3">
+                <span class="text-amber-400">1</span>
+                <span class="text-slate-600">→</span>
+                <span class="text-emerald-400">2</span>
+                <span class="text-slate-600">→</span>
+                <span class="text-cyan-400">3</span>
+                <span class="text-slate-600">→</span>
+                <span class="text-purple-400">+, −, ×, ÷</span>
+              </div>
+              <svg viewBox="0 0 400 70" class="w-full max-w-md h-14 relative z-10">
+                <polyline points="0,35 90,32 145,10 195,58 240,14 295,48 400,34" fill="none" stroke="#ef4444" stroke-width="4" stroke-linejoin="round" style="filter: drop-shadow(0 0 10px #ef4444);"/>
+              </svg>
+              <button onclick="openEquationModal('1/0')" class="math-chip relative z-10 mt-1 px-4 py-1.5 rounded-lg bg-red-950/90 border-2 border-red-500 font-math font-extrabold text-red-200 text-base sm:text-lg shadow-lg">
+                1 ÷ 0 = FORBIDDEN LAW ⓘ
+              </button>
+            </div>
+          `;
+
+        case 'auditorium':
+          return `
+            <div class="relative w-full h-48 sm:h-56 bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-950 flex items-center justify-center overflow-hidden rounded-lg border border-amber-500/30">
+              <div class="absolute inset-0 halftone opacity-50"></div>
+              <svg viewBox="0 0 480 180" class="w-full h-full">
+                <!-- Podium & Grandmaster One -->
+                <rect x="190" y="110" width="100" height="60" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="240" cy="65" r="26" fill="#090d16" stroke="#fbbf24" stroke-width="3"/>
+                <text x="240" y="75" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-weight="800" font-size="28">1</text>
+                <!-- Rows of Students -->
+                <g fill="#0f172a" stroke="#475569" stroke-width="1.5">
+                  <circle cx="65" cy="145" r="14"/><circle cx="105" cy="145" r="14"/><circle cx="145" cy="145" r="14"/>
+                  <circle cx="335" cy="145" r="14"/><circle cx="375" cy="145" r="14"/><circle cx="415" cy="145" r="14"/>
+                  <circle cx="45" cy="168" r="16"/><circle cx="90" cy="168" r="16"/><circle cx="135" cy="168" r="16"/>
+                  <circle cx="345" cy="168" r="16"/><circle cx="390" cy="168" r="16"/><circle cx="435" cy="168" r="16"/>
+                </g>
+              </svg>
+            </div>
+          `;
+
+        case 'four-operators':
+          return `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-slate-950/90 rounded-lg border border-slate-800">
+              ${['PLUS', 'MINUS', 'MULTIPLICATION', 'DIVISION'].map(k => {
+                const c = CHARACTERS[k];
+                return `
+                  <button onclick="openCharacterModal('${k}')" class="math-chip p-3 rounded-xl bg-gradient-to-b ${c.bgGradient} border ${c.border} flex flex-col items-center text-center">
+                    <span class="font-math font-extrabold text-3xl sm:text-4xl mb-1" style="color:${c.color}">${c.symbol}</span>
+                    <span class="font-tech font-bold text-xs text-white tracking-wider">${c.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+        case 'blackboard-add-sub':
+        case 'blackboard-mul-div':
+          return `
+            <div class="bg-[#0b251c] border-4 border-amber-800/80 rounded-xl p-4 shadow-inner relative overflow-hidden">
+              <div class="text-[10px] font-tech uppercase tracking-widest text-emerald-300/70 mb-2">NUMERIA CHALKBOARD • CLICK EQUATION TO ANALYZE</div>
+              <div class="flex flex-wrap items-center justify-center gap-4">
+                ${(panel.equations || []).map(eqId => {
+                  const eq = EQUATIONS[eqId];
+                  return `
+                    <button onclick="openEquationModal('${eqId}')" class="math-chip px-5 py-3 rounded-xl bg-black/40 border-2 border-emerald-300/60 font-math font-extrabold text-xl sm:text-2xl text-white shadow">
+                      ${eq.formula} <span class="text-xs text-emerald-300 ml-1">ⓘ</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+        case 'zero-window':
+          return `
+            <div class="relative w-full h-48 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950/60 rounded-lg border border-slate-700 flex items-center justify-between px-6 sm:px-12 overflow-hidden">
+              <div class="absolute inset-0 halftone opacity-35"></div>
+              <div class="relative z-10">
+                <div class="text-xs font-tech text-slate-400 uppercase tracking-widest">BACK ROW • WINDOW SEAT</div>
+                <div class="font-manga text-2xl sm:text-3xl text-slate-200 mt-1">"I REPRESENT NOTHING."</div>
+              </div>
+              <button onclick="openCharacterModal('ZERO')" class="math-chip relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-black border-4 border-slate-200 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.25)]">
+                <span class="font-math font-extrabold text-5xl sm:text-6xl text-white">0</span>
+              </button>
+            </div>
+          `;
+
+        case 'zero-annihilator':
+          return `
+            <div class="relative w-full py-6 px-4 bg-black rounded-lg border-2 border-slate-300 flex flex-col items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 speedlines-radial opacity-70"></div>
+              <div class="relative z-10 w-24 h-24 rounded-full bg-slate-950 border-4 border-white flex items-center justify-center shadow-[0_0_45px_rgba(255,255,255,0.55)] mb-4 animate-float">
+                <span class="font-math font-extrabold text-5xl text-white">0</span>
+              </div>
+              <div class="relative z-10 flex flex-wrap justify-center gap-3">
+                ${['x+0=x', 'xx0=0'].map(eqId => `
+                  <button onclick="openEquationModal('${eqId}')" class="math-chip px-4 py-2 rounded-lg bg-slate-900/95 border-2 border-white text-white font-math font-bold text-base sm:text-lg">
+                    ${EQUATIONS[eqId].formula} ⓘ
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        case 'sky-crack':
+          return `
+            <div class="relative w-full h-52 bg-gradient-to-b from-red-950 via-slate-950 to-black rounded-lg border-2 border-red-500 flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 speedlines-crimson"></div>
+              <svg viewBox="0 0 500 180" class="w-full h-full relative z-10">
+                <polygon points="245,0 265,0 242,58 275,85 230,135 252,180 222,180 248,132 212,84 248,54" fill="#ef4444" style="filter: drop-shadow(0 0 16px #ef4444);"/>
+                <polyline points="245,0 232,56 262,84 220,134 238,180" fill="none" stroke="#fef2f2" stroke-width="3"/>
+              </svg>
+              <div class="absolute bottom-3 px-3 py-1 bg-red-600 text-white font-math font-extrabold text-xs tracking-widest rounded">
+                BOUNDARY RIFT DETECTED
+              </div>
+            </div>
+          `;
+
+        case 'neg-one-landing':
+        case 'neg-one-glare':
+          return `
+            <div class="relative w-full h-52 bg-gradient-to-t from-red-950/70 via-slate-950 to-black rounded-lg border-2 border-red-600 flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 speedlines-crimson opacity-80"></div>
+              <button onclick="openCharacterModal('NEG_ONE')" class="math-chip relative z-10 flex flex-col items-center">
+                <div class="w-28 h-28 rounded-2xl rotate-3 bg-black border-4 border-red-500 flex items-center justify-center shadow-[0_0_40px_rgba(239,68,68,0.65)]">
+                  <span class="font-math font-extrabold text-5xl text-red-500">−1</span>
+                </div>
+                <span class="mt-2 px-3 py-0.5 rounded bg-red-600 text-white font-tech font-bold text-xs tracking-widest">NEGATIVE ONE [INSPECT]</span>
+              </button>
+            </div>
+          `;
+
+        case 'minus-slash':
+          return `
+            <div class="relative w-full h-48 bg-gradient-to-r from-sky-950 via-slate-950 to-red-950 rounded-lg border-2 border-sky-400 flex items-center justify-around px-4 overflow-hidden">
+              <div class="text-center z-10">
+                <div class="w-20 h-20 rounded-full bg-sky-500/20 border-3 border-sky-400 flex items-center justify-center font-math font-extrabold text-4xl text-sky-300 mx-auto">−</div>
+                <div class="font-tech font-bold text-xs text-sky-300 mt-1">VALUE REDUCTION</div>
+              </div>
+              <svg viewBox="0 0 180 120" class="w-36 h-24 z-10">
+                <path d="M10,100 Q90,10 170,25 Q95,55 10,100 Z" fill="#38bdf8" style="filter: drop-shadow(0 0 12px #38bdf8);"/>
+              </svg>
+              <div class="text-center z-10">
+                <div class="w-20 h-20 rounded-full bg-red-500/20 border-3 border-red-500 flex items-center justify-center font-math font-extrabold text-4xl text-red-400 mx-auto">−1</div>
+                <div class="font-tech font-bold text-xs text-red-400 mt-1">EVADED</div>
+              </div>
+            </div>
+          `;
+
+        case 'neg-one-counter':
+          return `
+            <div class="relative w-full py-5 px-4 bg-gradient-to-br from-red-950 via-black to-amber-950/60 rounded-lg border-2 border-amber-400 flex flex-col items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 speedlines-radial"></div>
+              <button onclick="openEquationModal('neg1xneg1')" class="math-chip relative z-10 px-6 py-3 rounded-xl bg-black/90 border-3 border-amber-400 font-math font-extrabold text-2xl sm:text-3xl text-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.5)]">
+                (−1) × (−1) = +1 ⓘ
+              </button>
+              <div class="relative z-10 mt-2 font-manga text-xl sm:text-2xl text-red-400 tracking-wider">
+                POLARITY REVERSAL BLAST!!
+              </div>
+            </div>
+          `;
+
+        case 'energy-collision':
+          return `
+            <div class="relative w-full h-48 bg-black rounded-lg border-2 border-white flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-r from-sky-600/40 via-white/30 to-red-600/40"></div>
+              <div class="absolute inset-0 speedlines-radial"></div>
+              <div class="relative z-10 w-36 h-36 rounded-full bg-white blur-md opacity-80 animate-ping"></div>
+              <div class="relative z-20 font-manga text-4xl sm:text-6xl text-slate-950 bg-amber-300 px-6 py-2 border-4 border-black rotate-[-2deg] shadow-[6px_6px_0px_#000]">
+                BOOOOOOM!!
+              </div>
+            </div>
+          `;
+
+        case 'division-singularity':
+          return `
+            <div class="relative w-full py-5 px-4 bg-gradient-to-b from-cyan-950/70 via-slate-950 to-black rounded-lg border-2 border-cyan-400 flex flex-col items-center justify-center overflow-hidden">
+              <div class="flex items-center gap-4 mb-3">
+                <div class="w-16 h-16 rounded-xl bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center font-math font-extrabold text-3xl text-cyan-300">÷</div>
+                <button onclick="openEquationModal('1/0')" class="math-chip px-5 py-3 rounded-xl bg-slate-900 border-2 border-cyan-300 font-math font-extrabold text-2xl text-white shadow-[0_0_25px_rgba(34,211,238,0.4)]">
+                  1 / 0 = UNDEFINED ⓘ
+                </button>
+              </div>
+              <div class="font-tech text-xs text-cyan-200 uppercase tracking-widest">DIVISION RAISES TWO FINGERS • SINGULARITY WARNING</div>
+            </div>
+          `;
+
+        case 'zero-and-infinity-call':
+          return `
+            <div class="relative w-full py-5 px-4 bg-gradient-to-r from-slate-950 via-purple-950/50 to-black rounded-lg border-2 border-purple-500 flex flex-col items-center justify-center overflow-hidden">
+              <div class="flex items-center gap-6 mb-3">
+                <span class="font-math font-extrabold text-4xl text-white">0</span>
+                <span class="font-math font-extrabold text-2xl text-red-400">×</span>
+                <span class="font-math font-extrabold text-5xl text-purple-400 animate-pulse">∞</span>
+              </div>
+              <button onclick="openEquationModal('0xinf')" class="math-chip px-4 py-1.5 rounded-lg bg-purple-950 border border-purple-400 font-math font-bold text-sm text-purple-200">
+                0 × ∞ = ??? [ANALYZE ANOMALY ⓘ]
+              </button>
+            </div>
+          `;
+
+        case 'infinity-sky':
+        case 'zero-vs-infinity':
+          return `
+            <div class="relative w-full h-56 bg-gradient-to-b from-purple-950 via-[#120722] to-black rounded-lg border-2 border-purple-400 flex flex-col items-center justify-between p-4 overflow-hidden">
+              <div class="absolute inset-0 speedlines-violet"></div>
+              <button onclick="openCharacterModal('INFINITY')" class="math-chip relative z-10 flex flex-col items-center">
+                <span class="font-math font-extrabold text-6xl sm:text-7xl text-purple-300 animate-symbol-glow leading-none">∞</span>
+                <span class="text-[10px] font-tech font-bold uppercase tracking-widest text-purple-200 bg-purple-900/70 px-2.5 py-0.5 rounded border border-purple-400/50">INFINITY SEAL SHATTERED</span>
+              </button>
+              <div class="w-full flex items-center justify-between px-4 relative z-10">
+                <span class="font-tech text-xs text-purple-300 font-bold">ENDLESS HORIZON</span>
+                <button onclick="openCharacterModal('ZERO')" class="math-chip w-14 h-14 rounded-full bg-black border-2 border-white flex items-center justify-center font-math font-extrabold text-2xl text-white shadow-[0_0_20px_rgba(255,255,255,0.5)]">
+                  0
+                </button>
+                <span class="font-tech text-xs text-slate-300 font-bold">THE ANNIHILATOR</span>
+              </div>
+            </div>
+          `;
+
+        case 'indeterminate-form':
+          return `
+            <div class="relative w-full py-6 px-4 bg-black rounded-lg border-2 border-purple-400 flex flex-col items-center justify-center overflow-hidden">
+              <div class="text-xs font-tech text-purple-300 uppercase tracking-widest mb-2">EXTENDED-REAL SETTING • CALCULUS LIMIT</div>
+              <button onclick="openEquationModal('0xinf')" class="math-chip px-6 py-3 rounded-xl bg-purple-950/80 border-2 border-purple-300 font-math font-extrabold text-xl sm:text-2xl text-white shadow-[0_0_30px_rgba(192,132,252,0.5)]">
+                0 × ∞ → INDETERMINATE FORM ⓘ
+              </button>
+            </div>
+          `;
+
+        case 'domain-endless-horizon':
+          return `
+            <div class="relative w-full h-56 bg-[#0b0314] rounded-lg border-2 border-purple-400 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 400 200" class="w-full h-full opacity-85">
+                <g stroke="#a855f7" fill="none" stroke-width="1.2">
+                  <rect x="20" y="15" width="360" height="170" opacity="0.3"/>
+                  <rect x="55" y="32" width="290" height="136" opacity="0.45"/>
+                  <rect x="90" y="48" width="220" height="104" opacity="0.6"/>
+                  <rect x="125" y="64" width="150" height="72" opacity="0.75"/>
+                  <rect x="155" y="78" width="90" height="44" opacity="0.9"/>
+                  <line x1="0" y1="0" x2="400" y2="200" opacity="0.35"/>
+                  <line x1="400" y1="0" x2="0" y2="200" opacity="0.35"/>
+                </g>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                <div class="px-4 py-1.5 bg-purple-950/90 border-2 border-purple-300 rounded-lg font-manga text-2xl sm:text-3xl text-purple-200 tracking-wider shadow-lg">
+                  DOMAIN EXPANSION: ENDLESS HORIZON
+                </div>
+                <div class="mt-2 font-math text-xs text-purple-300 bg-black/80 px-3 py-1 rounded">
+                  ∀x ∈ ℝ, ∃y > x (NO FINAL ENDPOINT)
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 'domain-clash-interactive':
+          if (clashTriggered) {
+            return `
+              <div class="relative w-full py-10 px-5 bg-black rounded-xl border-4 border-red-600 flex flex-col items-center justify-center text-center shadow-[0_0_60px_rgba(239,68,68,0.6)] animate-panel-enter">
+                <div class="font-manga text-4xl sm:text-6xl text-white tracking-widest mb-4">
+                  [CUT TO BLACK.]
+                </div>
+                <div class="w-full max-w-lg system-box p-4 rounded-xl text-left space-y-2">
+                  <div class="flex items-center gap-2 text-red-400 font-extrabold text-sm">
+                    <span class="animate-ping inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                    ACADEMY SYSTEM: WARNING.
+                  </div>
+                  <div class="text-white font-bold text-sm sm:text-base">
+                    ACADEMY SYSTEM: TWO SPECIAL-GRADE ENTITIES HAVE INITIATED DOMAIN COLLISION.
+                  </div>
+                  <div class="text-xs text-red-300 pt-1 border-t border-red-500/40 font-math">
+                    STATUS: ENDLESS HORIZON (∞) ⚔ ABSOLUTE NULL (0) • RESULT: [REDACTED / TO BE CONTINUED]
+                  </div>
+                </div>
+                <button onclick="resetClimax()" class="mt-5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-tech text-slate-300">
+                  ↺ REPLAY DOMAIN COLLISION
+                </button>
+              </div>
+            `;
+          }
+          return `
+            <div class="relative w-full p-5 bg-gradient-to-r from-purple-950/90 via-black to-slate-900 rounded-xl border-2 border-amber-400 overflow-hidden">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div class="p-3 rounded-lg bg-purple-950/80 border border-purple-400 text-center">
+                  <div class="font-math text-2xl font-extrabold text-purple-300">∞</div>
+                  <div class="font-manga text-lg text-white">ENDLESS HORIZON</div>
+                </div>
+                <div class="p-3 rounded-lg bg-black border border-white text-center">
+                  <div class="font-math text-2xl font-extrabold text-white">0</div>
+                  <div class="font-manga text-lg text-white">ABSOLUTE NULL</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-4 text-center">
+                <div class="font-tech text-xs font-bold uppercase tracking-widest text-amber-300 mb-2">
+                  INTERACTIVE CLIMAX • CHARGE THE DOMAIN COLLISION (0 × ∞)
+                </div>
+                <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-600 mb-3">
+                  <div class="h-full bg-gradient-to-r from-purple-500 via-amber-400 to-white transition-all duration-150" style="width: ${clashCharge}%"></div>
+                </div>
+                <button onclick="chargeClimax()"
+                  class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white font-manga text-xl sm:text-2xl tracking-wider border-2 border-white shadow-[0_0_25px_rgba(239,68,68,0.6)] transition-all">
+                  ⚡ UNLEASH DOMAIN COLLISION (${clashCharge}%) ⚡
+                </button>
+              </div>
+            </div>
+          `;
+
+        default:
+          return '';
+      }
+    }
+
+    function chargeClimax() {
+      if (clashTriggered) return;
+      clashCharge = Math.min(100, clashCharge + 34);
+      playSFX('domain');
+      if (clashCharge >= 100) {
+        clashTriggered = true;
+        playSFX('boom');
+        triggerScreenShake();
+      }
+      renderComic();
+    }
+
+    function resetClimax() {
+      clashCharge = 0;
+      clashTriggered = false;
+      renderComic();
+    }
+
+    function triggerScreenShake() {
+      const stage = document.getElementById('comic-stage');
+      stage.classList.remove('animate-shake');
+      void stage.offsetWidth;
+      stage.classList.add('animate-shake');
+    }
+
+    // =========================================================================
+    // 6. PANEL & SPEECH BUBBLE RENDERER
+    // =========================================================================
+    function renderSinglePanel(panel, isFocused) {
+      let borderClass = '';
+      if (panel.theme === 'alarm-breach' || panel.theme === 'neg-one-arrival' || panel.theme === 'neg-one-standoff') {
+        borderClass = 'crimson-border';
+      } else if (panel.theme === 'infinity-seal-break' || panel.theme === 'endless-horizon' || panel.theme === 'domain-collision-climax') {
+        borderClass = 'violet-border';
+      } else if (isFocused) {
+        borderClass = 'active-focus';
+      }
+
+      const narrationsHtml = (panel.narrations || []).map(n => `
+        <div class="narration-box px-3.5 py-2 rounded-md text-xs sm:text-sm leading-snug">
+          ${n}
+        </div>
+      `).join('');
+
+      const bottomNarrationsHtml = (panel.bottomNarrations || []).map(n => `
+        <div class="narration-box px-3.5 py-2 rounded-md text-xs sm:text-sm leading-snug mt-3">
+          ${n}
+        </div>
+      `).join('');
+
+      const dialoguesHtml = (panel.dialogues || []).map(d => {
+        const char = CHARACTERS[d.char];
+        let bubbleClass = 'speech-bubble';
+        if (d.style === 'dark') bubbleClass += ' dark-bubble';
+        if (d.style === 'cosmic') bubbleClass += ' cosmic-bubble';
+        if (d.style === 'shout') bubbleClass += ' shout-bubble font-extrabold';
+        if (d.style === 'system') bubbleClass = 'system-box rounded-lg';
+
+        return `
+          <div class="flex items-start gap-2.5">
+            <button onclick="openCharacterModal('${d.char}')"
+              class="math-chip flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${char.badgeBg} border-2 border-black font-math font-extrabold text-sm sm:text-base flex items-center justify-center shadow"
+              title="Inspect ${char.name}">
+              ${char.symbol}
+            </button>
+            <div class="${bubbleClass} px-3.5 py-2.5 flex-1">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <button onclick="openCharacterModal('${d.char}')" class="font-tech font-extrabold text-[11px] uppercase tracking-wider opacity-85 hover:underline">
+                  ${char.name}
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm md:text-[15px] leading-relaxed font-medium">
+                ${d.text}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="comic-panel bg-[#0f131d] rounded-2xl p-4 sm:p-6 ${borderClass} animate-panel-enter">
+          <!-- Panel Top Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 font-math font-bold text-[11px] text-slate-300">
+                PANEL ${String(panel.id).padStart(2, '0')}
+              </span>
+              ${panel.locationTag ? `<span class="font-tech font-bold text-xs text-amber-300 tracking-wider">${panel.locationTag}</span>` : ''}
+            </div>
+            ${panel.sfx ? `
+              <span class="font-manga text-lg sm:text-xl px-3 py-0.5 rounded bg-amber-400 text-slate-950 border-2 border-black shadow-[3px_3px_0px_#000] rotate-1">
+                ${panel.sfx}
+              </span>
+            ` : ''}
+          </div>
+
+          <!-- Top Narration Boxes -->
+          ${narrationsHtml ? `<div class="space-y-2 mb-4">${narrationsHtml}</div>` : ''}
+
+          <!-- Visual Manga Artwork -->
+          <div class="mb-4">
+            ${renderPanelArtwork(panel)}
+          </div>
+
+          <!-- Stage Direction Note -->
+          ${panel.stageNote ? `
+            <div class="mb-3 px-3 py-1.5 rounded-lg bg-slate-900/90 border-l-4 border-amber-400 text-xs font-tech italic text-slate-300">
+              ${panel.stageNote}
+            </div>
+          ` : ''}
+
+          <!-- Speech Bubbles -->
+          ${dialoguesHtml ? `<div class="space-y-3">${dialoguesHtml}</div>` : ''}
+
+          <!-- Bottom Narration Boxes -->
+          ${bottomNarrationsHtml}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MAIN RENDER & NAVIGATION CONTROLLER
+    // =========================================================================
+    function renderSceneTabs() {
+      const activePanel = PANELS[currentPanelIndex];
+      const container = document.getElementById('scene-tabs');
+      container.innerHTML = SCENES.map(scene => {
+        const isActive = scene.id === activePanel.sceneId;
+        return `
+          <button onclick="jumpToScene('${scene.id}')"
+            class="px-3 py-1 rounded-lg text-xs font-tech font-bold whitespace-nowrap transition-all border ${
+              isActive
+                ? 'bg-amber-400 text-slate-950 border-amber-200 shadow'
+                : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'
+            }">
+            ${scene.short}
+          </button>
+        `;
+      }).join('');
+
+      const currentSceneObj = SCENES.find(s => s.id === activePanel.sceneId);
+      document.getElementById('header-scene-subtitle').textContent = currentSceneObj ? currentSceneObj.title : '';
+    }
+
+    function renderComic() {
+      renderSceneTabs();
+      const container = document.getElementById('panels-container');
+      const activePanel = PANELS[currentPanelIndex];
+
+      if (currentViewMode === 'panel') {
+        container.innerHTML = renderSinglePanel(activePanel, true);
+      } else {
+        const scenePanels = PANELS.filter(p => p.sceneId === activePanel.sceneId);
+        container.innerHTML = scenePanels.map(p => renderSinglePanel(p, p.id === activePanel.id)).join('');
+      }
+
+      // Update Progress HUD
+      const total = PANELS.length;
+      const currentNum = currentPanelIndex + 1;
+      document.getElementById('progress-label').textContent = `PANEL ${currentNum} / ${total}`;
+      document.getElementById('progress-bar').style.width = `${(currentNum / total) * 100}%`;
+
+      document.getElementById('btn-prev').disabled = currentPanelIndex === 0;
+      document.getElementById('btn-next').disabled = currentPanelIndex === total - 1;
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const btnPanel = document.getElementById('btn-mode-panel');
+      const btnPage = document.getElementById('btn-mode-page');
+
+      if (mode === 'panel') {
+        btnPanel.className = 'px-2.5 py-1.5 rounded-md transition-all bg-amber-400 text-slate-950 shadow';
+        btnPage.className = 'px-2.5 py-1.5 rounded-md transition-all text-slate-300 hover:text-white';
+      } else {
+        btnPage.className = 'px-2.5 py-1.5 rounded-md transition-all bg-amber-400 text-slate-950 shadow';
+        btnPanel.className = 'px-2.5 py-1.5 rounded-md transition-all text-slate-300 hover:text-white';
+      }
+      renderComic();
+    }
+
+    function nextStep() {
+      if (currentPanelIndex < PANELS.length - 1) {
+        currentPanelIndex++;
+        const nextPanel = PANELS[currentPanelIndex];
+        playSFX(nextPanel.sfxType || 'page');
+        if (nextPanel.shake) triggerScreenShake();
+        renderComic();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function prevStep() {
+      if (currentPanelIndex > 0) {
+        currentPanelIndex--;
+        playSFX('page');
+        renderComic();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToScene(sceneId) {
+      const idx = PANELS.findIndex(p => p.sceneId === sceneId);
+      if (idx !== -1) {
+        currentPanelIndex = idx;
+        playSFX('chime');
+        renderComic();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('codex-modal');
+      if (!modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeCodexModal();
+        return;
+      }
+      if (e.key === 'ArrowRight') nextStep();
+      if (e.key === 'ArrowLeft') prevStep();
+    });
+
+    // =========================================================================
+    // 8. GRIMOIRE / LORE MODAL CONTROLLERS
+    // =========================================================================
+    function openCharacterModal(charKey) {
+      const c = CHARACTERS[charKey];
+      if (!c) return;
+      playSFX('chime');
+      document.getElementById('codex-title').textContent = `ENTITY DOSSIER • ${c.name}`;
+      document.getElementById('codex-body').innerHTML = `
+        <div class="p-4 rounded-xl bg-gradient-to-br ${c.bgGradient} border-2 ${c.border} flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl ${c.badgeBg} border-2 border-black font-math font-extrabold text-3xl flex items-center justify-center flex-shrink-0 shadow-lg">
+            ${c.symbol}
+          </div>
+          <div>
+            <div class="text-xs font-tech uppercase tracking-widest text-amber-300">${c.rank}</div>
+            <h4 class="font-manga text-2xl text-white tracking-wide">${c.name} — ${c.title}</h4>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-xs font-tech font-bold uppercase text-slate-400 mb-1">CHARACTER PROFILE</div>
+            <p class="leading-relaxed">${c.desc}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-xs font-tech font-bold uppercase text-cyan-400 mb-1">MATHEMATICAL TECHNIQUE</div>
+            <p class="leading-relaxed text-cyan-100">${c.ability}</p>
+          </div>
+        </div>
+      `;
+      showModal();
+    }
+
+    function openEquationModal(eqKey) {
+      const eq = EQUATIONS[eqKey];
+      if (!eq) return;
+      playSFX('chime');
+      document.getElementById('codex-title').textContent = `SYSTEM ANALYSIS • ${eq.tag}`;
+      document.getElementById('codex-body').innerHTML = `
+        <div class="p-5 rounded-xl bg-slate-950 border-2 border-cyan-400 text-center">
+          <div class="font-math font-extrabold text-2xl sm:text-3xl text-cyan-300">${eq.formula}</div>
+          <div class="font-tech font-bold text-sm text-white mt-1">${eq.title}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 leading-relaxed">
+          ${eq.explanation}
+        </div>
+      `;
+      showModal();
+    }
+
+    function openCodexModal() {
+      playSFX('chime');
+      document.getElementById('codex-title').textContent = 'NUMERIA ARCHIVE • CHARACTERS & LAWS';
+      document.getElementById('codex-body').innerHTML = `
+        <div>
+          <h4 class="font-tech font-bold text-xs uppercase tracking-widest text-amber-400 mb-2">ENTITIES OF THE MATHEMATICAL KINGDOMS</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${Object.keys(CHARACTERS).filter(k => k !== 'SYSTEM').map(k => {
+              const c = CHARACTERS[k];
+              return `
+                <button onclick="openCharacterModal('${k}')" class="math-chip p-2.5 rounded-xl bg-slate-900 border ${c.border} text-center">
+                  <div class="font-math font-extrabold text-xl" style="color:${c.color}">${c.symbol}</div>
+                  <div class="font-tech font-bold text-[11px] text-white truncate">${c.name}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div>
+          <h4 class="font-tech font-bold text-xs uppercase tracking-widest text-cyan-400 mb-2">KEY EQUATIONS & FORBIDDEN LAWS</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${Object.keys(EQUATIONS).map(k => {
+              const eq = EQUATIONS[k];
+              return `
+                <button onclick="openEquationModal('${k}')" class="math-chip p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-left">
+                  <div class="font-math font-bold text-sm text-cyan-300">${eq.formula}</div>
+                  <div class="text-xs text-slate-400 truncate">${eq.title}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      showModal();
+    }
+
+    function showModal() {
+      const modal = document.getElementById('codex-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCodexModal() {
+      const modal = document.getElementById('codex-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('codex-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'codex-modal') closeCodexModal();
+    });
+
+    // Initialize Reader
+    window.onload = function () {
+      renderComic();
+    };
+  </script>
+</body>
+</html>
